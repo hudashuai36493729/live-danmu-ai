@@ -1,0 +1,33 @@
+﻿# 本机数据与密钥（不进仓库）
+/data/
+/_upstream/
+/.dsh/
+/.notes/
+*.log
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# 构建产物（安装包放在 GitHub Release，不进仓库）
+/build/
+/dist/
+*.spec
+/tools/payload.zip
+/tools/_icon.ico
+
+# 临时截图与排查产物
+/docs/ui-check.png
+/docs/_qa/
+/tests/_tmp*/
+/tests/_frozen_sign_test.py
+/tests/_frozen_build.log
+
+# 编辑器与系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

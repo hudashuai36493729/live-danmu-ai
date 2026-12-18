@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>直播弹幕智能采集回复系统</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css?v=1.0.0">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 8.5h8M8 11.5h5"/></svg>
+      </div>
+      <div>
+        <div class="brand__name">直播弹幕智能<br>采集回复系统</div>
+        <div class="brand__sub">LIVE DANMU AI</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="主导航">
+      <button class="nav__item is-active" data-page="dashboard" type="button">
+        <span class="nav__no">01</span>
+        <span class="nav__label">控制台<small>Control Room</small></span>
+      </button>
+      <button class="nav__item" data-page="library" type="button">
+        <span class="nav__no">02</span>
+        <span class="nav__label">话术库<small>Script Library</small></span>
+      </button>
+      <button class="nav__item" data-page="ai" type="button">
+        <span class="nav__no">03</span>
+        <span class="nav__label">AI 与主播<small>AI &amp; Host</small></span>
+      </button>
+      <button class="nav__item" data-page="hook" type="button">
+        <span class="nav__no">04</span>
+        <span class="nav__label">无人直播接口<small>Live Hook API</small></span>
+      </button>
+      <button class="nav__item" data-page="records" type="button">
+        <span class="nav__no">05</span>
+        <span class="nav__label">回复记录<small>Reply Log</small></span>
+      </button>
+    </nav>
+
+    <div class="sidebar__spacer"></div>
+
+    <div class="side-status">
+      <div class="status-line">
+        <span class="status-line__label">AI Engine</span>
+        <span class="status-line__value" id="side-ai"><span class="dot"></span><span>读取中…</span></span>
+      </div>
+      <div class="status-line">
+        <span class="status-line__label">Collector</span>
+        <span class="status-line__value" id="side-collector"><span class="dot"></span><span>未开始</span></span>
+      </div>
+    </div>
+
+    <button class="side-exit" id="btn-exit" type="button" title="退出程序">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+      <span>退出程序</span>
+    </button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar__title">
+        <span class="eyebrow" id="page-eyebrow">CONTROL ROOM</span>
+        <h1 id="page-title">控制台</h1>
+      </div>
+      <div class="topbar__meta">
+        <div class="status-pill" id="ai-pill"><span class="dot"></span><span>正在读取状态…</span></div>
+        <div class="status-pill status-pill--muted" id="version-pill">v1.0.0</div>
+      </div>
+    </header>
+
+    <!-- ============================= 控制台 ============================= -->
+    <section class="page is-active" id="page-dashboard" data-page="dashboard">
+      <div class="hero">
+        <div class="hero__copy">
+          <p class="hero__kicker">LIVE · DANMU · REPLY</p>
+          <h2 class="hero__title">把每一条弹幕，<br>接成一次<span>有效回复</span>。</h2>
+          <p class="hero__sub">直播间的弹幕实时流进来，系统判断观众在问什么，从话术库里挑出对应的内容，再交给 AI 生成一句像主播亲口说出来的回复。话术库没有对应内容时，会自动用兜底话术接住，不让观众的问题掉在地上。</p>
+        </div>
+        <div class="hero__rail" aria-label="处理流程">
+          <div class="rail__item"><span class="rail__n">01</span><div><b>采集弹幕</b><small>接入抖音直播间，实时接收</small></div></div>
+          <div class="rail__item"><span class="rail__n">02</span><div><b>识别意图</b><small>判断观众在问什么</small></div></div>
+          <div class="rail__item"><span class="rail__n">03</span><div><b>匹配话术</b><small>从话术库挑最合适的一条</small></div></div>
+          <div class="rail__item"><span class="rail__n">04</span><div><b>生成回复</b><small>按主播风格输出口播回复</small></div></div>
+        </div>
+      </div>
+
+      <div class="banner banner--warn" id="ai-error-banner" hidden></div>
+
+      <div class="grid grid--control">
+        <div class="card control-card">
+          <div class="card__head">
+            <div><span class="eyebrow">LIVE ROOM</span><h3>连接直播间</h3></div>
+            <span class="state-chip" id="collector-chip">未开始</span>
+          </div>
+          <div class="field-row">
+            <input id="room-input" class="input" placeholder="粘贴直播间地址，或填房间号，如 123456789" autocomplete="off">
+            <button id="btn-collector" class="btn btn--accent" type="button">开始采集</button>
+          </div>
+          <p class="hint" id="collector-hint">支持 https://live.douyin.com/xxx 或纯数字房间号，请填写正在直播的直播间。</p>
+        </div>
+        <div class="card sim-card">
+          <div class="card__head">
+            <div><span class="eyebrow">DEMO FEED</span><h3>示例弹幕</h3></div>
+          </div>
+          <div class="field-row">
+            <select id="sim-scenario" class="input"></select>
+            <button id="btn-sim-play" class="btn" type="button">播放示例</button>
+          </div>
+          <p class="hint">没有开播的直播间也能看完整效果：示例弹幕会逐条进入采集、识别与回复流程。</p>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat stat--accent">
+          <div class="stat__label"><span class="dot dot--green"></span>今日处理</div>
+          <div class="stat__value"><span id="stat-today">0</span><small>条</small></div>
+          <div class="stat__meta" id="stat-today-meta">累计处理 0 条</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label">命中话术</div>
+          <div class="stat__value"><span id="stat-matched">0</span><small>条</small></div>
+          <div class="stat__meta" id="stat-matched-meta">话术库匹配成功</div>
+        </div>
+        <div class="stat stat--warn">
+          <div class="stat__label">兜底回复</div>
+          <div class="stat__value"><span id="stat-fallback">0</span><small>条</small></div>
+          <div class="stat__meta" id="stat-fallback-meta">话术库未命中时使用</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label">平均耗时</div>
+          <div class="stat__value"><span id="stat-latency">0</span><small>ms</small></div>
+          <div class="stat__meta" id="stat-latency-meta">AI 调用 0 次 · 缓存 0 次</div>
+        </div>
+      </div>
+
+      <div class="grid grid--feed">
+        <div class="card feed-card">
+          <div class="card__head">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div><span class="eyebrow">LIVE FEED</span><h3>弹幕与回复</h3></div>
+              <span class="live-dot" id="feed-live"><span class="dot dot--live"></span>实时</span>
+            </div>
+            <label class="switch-label"><input type="checkbox" id="feed-show-filtered" checked><span class="switch"></span>显示已过滤</label>
+          </div>
+          <div class="feed" id="feed"></div>
+          <form class="composer" id="composer" autocomplete="off">
+            <input class="input input--user" id="sim-user" placeholder="观众昵称" maxlength="30" value="测试观众">
+            <input class="input" id="sim-content" placeholder="输入一条弹幕，看看会怎么回…" maxlength="300">
+            <button class="btn btn--accent" type="submit" id="btn-sim-send">发送</button>
+          </form>
+        </div>
+        <aside class="side-col">
+          <div class="card">
+            <div class="card__head">
+              <div><span class="eyebrow">INTENTS</span><h3>意图分布</h3></div>
+            </div>
+            <div id="intent-bars" class="bars"></div>
+          </div>
+          <div class="card">
+            <div class="card__head">
+              <div><span class="eyebrow">SETUP</span><h3>当前状态</h3></div>
+            </div>
+            <ul class="mini-list" id="setup-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================= 话术库 ============================= -->
+    <section class="page" id="page-library" data-page="library">
+      <div class="page-intro">
+        <div>
+          <h2>话术库</h2>
+          <p>按意图整理回复话术。AI 会先判断弹幕意图，再从对应意图里挑一条最合适的话术；没有被选中的话术不会出现在回复里。关键词用于没有可用 AI 接口时的本地规则匹配。</p>
+        </div>
+        <div class="actions">
+          <button id="btn-library-import" class="btn btn--ghost" type="button">导入</button>
+          <button id="btn-library-export" class="btn btn--ghost" type="button">导出</button>
+          <button id="btn-library-reset" class="btn btn--ghost" type="button">恢复示例</button>
+        </div>
+      </div>
+      <div class="library-toolbar card">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="library-search" class="input" placeholder="搜索意图、关键词或话术内容" autocomplete="off">
+        </div>
+        <button id="btn-new-intent" class="btn btn--accent" type="button">＋ 新增意图</button>
+      </div>
+      <div class="library-layout">
+        <aside class="card intent-panel">
+          <div class="card__head">
+            <div><span class="eyebrow">INTENTS</span><h3>意图列表</h3></div>
+            <span class="count" id="intent-count"></span>
+          </div>
+          <div id="intent-list" class="intent-list"></div>
+        </aside>
+        <div class="card script-panel">
+          <div id="intent-detail" class="intent-detail"></div>
+          <div id="script-list" class="script-list"></div>
+        </div>
+      </div>
+      <input type="file" id="library-file" accept=".json,application/json" hidden>
+    </section>
+
+    <!-- ============================= AI 与主播 ============================= -->
+    <section class="page" id="page-ai" data-page="ai">
+      <div class="page-intro">
+        <div>
+          <h2>AI 与主播</h2>
+          <p>接入支持 OpenAI 兼容协议的模型接口，再告诉系统主播是谁、平时怎么说话。AI 会同时完成意图识别、话术选择和最终回复的改写。没有配置 API Key 时，系统会用话术库里的关键词规则继续工作。</p>
+        </div>
+        <div class="actions">
+          <button id="btn-ai-save" class="btn btn--accent" type="button">保存设置</button>
+        </div>
+      </div>
+
+      <form id="settings-form" class="settings-grid" autocomplete="off">
+        <div class="settings-col">
+          <div class="card">
+            <div class="card__head">
+              <div><span class="eyebrow">MODEL API</span><h3>模型接口</h3></div>
+            </div>
+            <div class="switch-row">
+              <div><b>启用 AI 回复</b><div class="hint" style="margin-top:2px">关闭后只使用本地关键词规则与话术原文</div></div>
+              <label class="switch-label"><input type="checkbox" id="s-ai-enabled"><span class="switch"></span></label>
+            </div>
+            <div class="field">
+              <label for="s-ai-base-url">API Base URL</label>
+              <input id="s-ai-base-url" class="input" placeholder="https://api.deepseek.com/v1">
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="s-ai-model">模型名称</label>
+                <input id="s-ai-model" class="input" placeholder="deepseek-chat">
+              </div>
+              <div class="field">
+                <label for="s-ai-key">API Key</label>
+                <div class="key-field">
+                  <input id="s-ai-key" class="input" type="password" placeholder="填写 API Key" autocomplete="new-password">
+                  <button type="button" id="btn-toggle-key" class="btn btn--ghost btn--sm">显示</button>
+                </div>
+              </div>
+            </div>
+            <p class="hint" id="key-hint">Key 只保存在本机数据目录，不会上传到任何其他地方。</p>
+            <button type="button" id="btn-clear-key" class="link-btn link-btn--danger" hidden>清除已保存的 Key</button>
+            <div class="field-grid field-grid--3" style="margin-top:14px">
+              <div class="field">
+                <label for="s-ai-temp">温度 <span id="s-ai-temp-val">0.6</span></label>
+                <input id="s-ai-temp" type="range" min="0" max="1.5" step="0.1" class="range">
+              </div>
+              <div class="field">
+                <label for="s-ai-max-tokens">最大输出 token</label>
+                <input id="s-ai-max-tokens" class="input" type="number" min="32" max="4000" step="1">
+              </div>
+              <div class="field">
+                <label for="s-ai-timeout">超时（秒）</label>
+                <input id="s-ai-timeout" class="input" type="number" min="3" max="120" step="1">
+              </div>
+            </div>
+            <div class="test-row">
+              <button type="button" id="btn-ai-test" class="btn btn--ghost">测试连接</button>
+              <span id="ai-test-result" class="test-result">保存前也可以先用当前填写的参数测一下。</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div><span class="eyebrow">FILTER &amp; FALLBACK</span><h3>过滤与兜底</h3></div>
+            </div>
+            <div class="field">
+              <label for="s-fallback">兜底回复</label>
+              <input id="s-fallback" class="input" maxlength="120" placeholder="后台部门询问之后再做回复">
+              <p class="hint" style="margin-top:0">话术库没有匹配内容时固定回复这一句，无人直播接口会原样返回。</p>
+            </div>
+            <div class="switch-row">
+              <div><b>回复前加 @观众昵称</b><div class="hint" style="margin-top:2px">仅对命中话术的回复生效，兜底回复不加前缀</div></div>
+              <label class="switch-label"><input type="checkbox" id="s-mention"><span class="switch"></span></label>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="s-ignore-users">忽略的观众昵称</label>
+                <input id="s-ignore-users" class="input" placeholder="管理员，系统消息">
+              </div>
+              <div class="field">
+                <label for="s-ignore-keywords">忽略的弹幕关键词</label>
+                <input id="s-ignore-keywords" class="input" placeholder="666，哈哈哈，...，???">
+              </div>
+            </div>
+            <div class="field" style="max-width:220px">
+              <label for="s-min-length">最短弹幕字数</label>
+              <input id="s-min-length" class="input" type="number" min="0" max="50" step="1">
+            </div>
+            <p class="hint">多个昵称或关键词用逗号、顿号或换行分隔。纯数字弹幕会默认跳过。</p>
+          </div>
+        </div>
+
+        <div class="settings-col">
+          <div class="card">
+            <div class="card__head">
+              <div><span class="eyebrow">HOST PROFILE</span><h3>主播人设</h3></div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="s-host-name">主播称呼</label>
+                <input id="s-host-name" class="input" maxlength="40" placeholder="主播">
+              </div>
+              <div class="field">
+                <label for="s-host-type">直播类型</label>
+                <input id="s-host-type" class="input" maxlength="40" placeholder="电商带货" list="live-types">
+                <datalist id="live-types">
+                  <option value="电商带货"></option>
+                  <option value="知识分享"></option>
+                  <option value="娱乐互动"></option>
+                  <option value="品牌自播"></option>
+                  <option value="本地生活"></option>
+                </datalist>
+              </div>
+            </div>
+            <div class="field">
+              <label for="s-host-intro">一句话简介</label>
+              <textarea id="s-host-intro" class="input" rows="2" maxlength="400" placeholder="直播间主要讲什么、给谁看"></textarea>
+            </div>
+            <div class="field">
+              <label for="s-host-persona">人设描述</label>
+              <textarea id="s-host-persona" class="input" rows="3" maxlength="600" placeholder="性格、立场、说话习惯，越具体越像本人"></textarea>
+            </div>
+            <div class="field">
+              <label for="s-host-style">回复风格</label>
+              <textarea id="s-host-style" class="input" rows="3" maxlength="400" placeholder="例如：口语化，一两句话，先回答问题再给建议"></textarea>
+            </div>
+            <div class="field" style="max-width:220px">
+              <label for="s-host-maxlen">回复字数上限</label>
+              <input id="s-host-maxlen" class="input" type="number" min="10" max="500" step="1">
+            </div>
+            <p class="hint">这些内容会写进 AI 的系统提示里，决定回复的口吻和长度。回复只允许基于话术库改写，不会编造新的价格或承诺。</p>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============================= 无人直播接口 ============================= -->
+    <section class="page" id="page-hook" data-page="hook">
+      <div class="page-intro">
+        <div>
+          <h2>无人直播接口</h2>
+          <p>给无人直播工具预留的接入位。外部工具只需把采集到的弹幕 POST 过来，就能拿到一条可以直接播放的回复；话术库没有对应内容时，返回固定的兜底话术。</p>
+        </div>
+        <div class="actions">
+          <button id="btn-hook-save" class="btn btn--accent" type="button">保存接口设置</button>
+        </div>
+      </div>
+
+      <div class="grid grid--hook-top">
+        <div class="card">
+          <div class="card__head">
+            <div><span class="eyebrow">ACCESS</span><h3>接入开关与令牌</h3></div>
+          </div>
+          <div class="switch-row">
+            <div><b>开放外部接口</b><div class="hint" style="margin-top:2px">关闭后 /api/hook/message 会返回 403</div></div>
+            <label class="switch-label"><input type="checkbox" id="s-hook-enabled"><span class="switch"></span></label>
+          </div>
+          <div class="field">
+            <label for="s-hook-token">访问令牌（请求头 X-Danmu-Token）</label>
+            <div class="field-row">
+              <input id="s-hook-token" class="input mono" placeholder="留空表示不校验令牌" autocomplete="off">
+              <button id="btn-gen-token" class="btn btn--ghost" type="button">生成</button>
+              <button id="btn-copy-token" class="btn btn--ghost" type="button">复制</button>
+            </div>
+          </div>
+          <p class="hint" id="hook-token-status">令牌只保存在本机设置中。无人直播工具和本系统在同一台电脑时，直接请求本机地址即可。</p>
+        </div>
+        <div class="card">
+          <div class="card__head">
+            <div><span class="eyebrow">FLOW</span><h3>接入流程</h3></div>
+          </div>
+          <ol class="flow">
+            <li><b>无人直播</b><span>从直播间采集到一条观众弹幕</span></li>
+            <li><b>POST 到本系统</b><span>带上观众昵称与弹幕内容</span></li>
+            <li><b>意图识别与话术匹配</b><span>AI 优先，异常时自动用本地规则</span></li>
+            <li><b>返回口播回复</b><span>数字人朗读或驱动口型</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="grid grid--hook">
+        <div class="card">
+          <div class="card__head">
+            <div><span class="eyebrow">REQUEST</span><h3>请求示例</h3></div>
+          </div>
+          <div class="code-toolbar">
+            <div class="tabs" id="code-tabs">
+              <button type="button" data-tab="curl" class="is-active">cURL</button>
+              <button type="button" data-tab="python">Python</button>
+              <button type="button" data-tab="javascript">JavaScript</button>
+            </div>
+            <button id="btn-copy-code" class="btn btn--ghost btn--sm" type="button">复制代码</button>
+          </div>
+          <pre class="code"><code id="code-sample"></code></pre>
+          <div class="endpoint-row">
+            <span class="method">POST</span>
+            <code id="endpoint-url">/api/hook/message</code>
+            <button id="btn-copy-endpoint" class="icon-btn" type="button" title="复制接口地址" style="margin-left:auto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            </button>
+          </div>
+          <p class="hint">请求体字段：user（观众昵称，可选）与 content（弹幕内容，必填）。可选 force=true 跳过昵称、关键词与长度过滤。</p>
+        </div>
+        <div class="card">
+          <div class="card__head">
+            <div><span class="eyebrow">PLAYGROUND</span><h3>在线测试</h3></div>
+          </div>
+          <div class="field">
+            <label for="hook-user">观众昵称</label>
+            <input id="hook-user" class="input" value="测试观众" maxlength="30">
+          </div>
+          <div class="field">
+            <label for="hook-content">弹幕内容</label>
+            <textarea id="hook-content" class="input" rows="3" maxlength="300" placeholder="这个多少钱，有优惠吗"></textarea>
+          </div>
+          <div class="field-row field-row--wrap">
+            <label class="switch-label"><input type="checkbox" id="hook-force"><span class="switch"></span>忽略过滤规则</label>
+            <button id="btn-hook-send" class="btn btn--accent" type="button" style="margin-left:auto">发送测试</button>
+          </div>
+          <pre class="code code--result" id="hook-result" hidden></pre>
+        </div>
+      </div>
+
+      <div class="card response-doc" style="margin-top:18px">
+        <div class="card__head">
+          <div><span class="eyebrow">RESPONSE</span><h3>返回结构</h3></div>
+        </div>
+        <pre class="code"><code>{
+  "ok": true,
+  "data": {
+    "user": "小鹿",
+    "content": "这个多少钱，有优惠吗",
+    "intent": "价格咨询",
+    "confidence": 0.92,
+    "matched": true,
+    "reply": "今天直播间下单有专属价，具体到手价看下方小黄车。",
+    "source": "ai",
+    "fallback": false,
+    "filtered": false,
+    "latency_ms": 860
+  }
+}</code></pre>
+        <p class="hint">话术库没有对应话术时，<code>data.fallback</code> 为 <code>true</code>，<code>data.reply</code> 固定为设置里的兜底文案，默认「后台部门询问之后再做回复」。被过滤的弹幕返回 <code>filtered: true</code> 且 <code>reply</code> 为空。开启令牌后缺少或错误的令牌返回 401，接口关闭返回 403。</p>
+      </div>
+    </section>
+
+    <!-- ============================= 回复记录 ============================= -->
+    <section class="page" id="page-records" data-page="records">
+      <div class="page-intro">
+        <div>
+          <h2>回复记录</h2>
+          <p>采集、示例演示和接口调用的每一条弹幕都在这里，包含意图、回复、来源和耗时，可以导出后复盘。</p>
+        </div>
+        <div class="actions">
+          <button id="btn-records-refresh" class="btn btn--ghost" type="button">刷新</button>
+          <a class="btn btn--ghost" href="/api/records/export?format=csv">导出 CSV</a>
+          <a class="btn btn--ghost" href="/api/records/export?format=jsonl">导出 JSONL</a>
+          <button id="btn-records-clear" class="btn btn--ghost btn--danger" type="button">清空记录</button>
+        </div>
+      </div>
+      <div class="library-toolbar card">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="records-search" class="input" placeholder="搜索观众、弹幕、意图或回复" autocomplete="off">
+        </div>
+        <select id="records-source" class="input input--select">
+          <option value="">全部来源</option>
+          <option value="ai">AI 生成</option>
+          <option value="local">本地规则</option>
+          <option value="cache">缓存</option>
+          <option value="filter">已过滤</option>
+        </select>
+        <label class="switch-label"><input type="checkbox" id="records-show-filtered" checked><span class="switch"></span>包含已过滤</label>
+        <span class="count" id="records-count"></span>
+      </div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>时间</th><th>观众 / 弹幕</th><th>意图</th><th>回复</th><th>来源</th><th>耗时</th></tr>
+            </thead>
+            <tbody id="records-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>数据保存在本机</span>
+      <span>·</span>
+      <code id="data-dir"></code>
+      <span>·</span>
+      <span>直播弹幕智能采集回复系统</span>
+    </footer>
+  </main>
+</div>
+
+<div class="modal-root" id="modal-root" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<noscript>本工具需要浏览器启用 JavaScript。</noscript>
+<script src="/static/app.js?v=1.0.0"></script>
+</body>
+</html>

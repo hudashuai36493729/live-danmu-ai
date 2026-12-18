@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>直播弹幕智能采集回复系统 · 看弹幕、识意图、给回复</title>
+  <meta name="description" content="直播弹幕智能采集回复系统：接入抖音直播间弹幕，识别意图，匹配话术库生成回复，提供 Windows 安装版、网页控制台和无人直播接入接口。">
+  <meta property="og:title" content="直播弹幕智能采集回复系统">
+  <meta property="og:description" content="看弹幕、识意图、匹配话术、生成回复。Windows 安装版可直接下载，另带无人直播接入接口。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap site-head__in">
+    <a class="brand" href="#top" aria-label="直播弹幕智能采集回复系统">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><path d="M14 18a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H30l-9 9v-9h-1a6 6 0 0 1-6-6z" fill="#140b09"/><path d="M22 25h20M22 33h12" stroke="#ff9a8b" stroke-width="4" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand__name"><b>直播弹幕智能采集回复系统</b><span>LIVE DANMU AI</span></span>
+    </a>
+    <nav class="site-nav" aria-label="页面导航">
+      <a href="#how">流程</a>
+      <a href="#features">功能</a>
+      <a href="#demo">在线演示</a>
+      <a href="#interface">界面</a>
+      <a href="#api">接口</a>
+      <a href="#download">下载</a>
+    </nav>
+    <div class="head__actions">
+      <a class="head__gh" href="https://github.com/hudashuai36493729/live-danmu-ai" target="_blank" rel="noopener">GitHub 源码</a>
+      <a class="btn btn--primary btn--sm" href="#download">下载安装版</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__in">
+        <div>
+          <div class="hero__meta">
+            <span class="pill"><span class="dot"></span>v1.0.0 · Windows 10 / 11</span>
+            <span class="pill pill--coral">本地运行</span>
+            <span class="pill">数据保存在自己的电脑</span>
+          </div>
+          <h1>把每一条弹幕，<br><em>接成一次有效回复。</em></h1>
+          <p class="hero__lead">
+            观众在直播间问价格、问发货、问售后，系统把弹幕接住，判断对方在问什么，从话术库里挑出合适的一条，再交给 AI 改写成可以直接说出口的回复。话术库里没有对应内容时，统一回一句“<strong>后台部门询问之后再做回复</strong>”，不硬答，也不乱编。
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#download">下载 Windows 安装版</a>
+            <a class="btn" href="#demo">在线试一段弹幕</a>
+            <a class="btn" href="#api">看无人直播接口</a>
+          </div>
+          <div class="hero__facts">
+            <div class="fact"><b>6 个</b><span>默认意图分类</span></div>
+            <div class="fact"><b>13 条</b><span>示例话术，可自行增删</span></div>
+            <div class="fact"><b>1 个</b><span>给无人直播的 HTTP 接口</span></div>
+          </div>
+        </div>
+        <aside class="hero__side">
+          <h2>一条弹幕的处理路线</h2>
+          <ol>
+            <li><span class="n">01</span><div><b>采集</b>输入直播间链接或房间号，实时接收弹幕</div></li>
+            <li><span class="n">02</span><div><b>判断</b>识别意图，判断观众到底在问什么</div></li>
+            <li><span class="n">03</span><div><b>匹配</b>从话术库中挑一条最合适的话术</div></li>
+            <li><span class="n">04</span><div><b>生成</b>按主播口吻改写，或由本地规则直接给出</div></li>
+          </ol>
+        </aside>
+      </div>
+
+      <figure class="browser">
+        <div class="browser__bar" aria-hidden="true">
+          <div class="browser__dots"><i></i><i></i><i></i></div>
+          <div class="browser__url">http://127.0.0.1:8765</div>
+          <span class="browser__tag">CONTROL ROOM</span>
+        </div>
+        <img src="screenshots/dashboard.png" width="1440" height="950" alt="系统控制台界面：左侧导航，右侧是直播间采集、示例弹幕、统计卡片、弹幕与回复列表">
+      </figure>
+      <div class="hero__caption">
+        <span>控制台里可以直接连直播间，也可以用示例弹幕先把流程跑一遍。</span>
+        <span>WINDOWS APP · WEB UI</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow">HOW IT WORKS</span>
+          <h2 class="section__title">一条弹幕进来，<br>四步之后变成一句能播的回复。</h2>
+        </div>
+        <p class="section__desc">
+          系统不把一切都扔给模型。意图是否明确、话术库里有没有答案、AI 能不能连上，每一步都有明确的分支。任何一步拿不准，都会落到可预期的结果上。
+        </p>
+      </div>
+
+      <div class="flow">
+        <div class="flow__step">
+          <span class="n">01 / COLLECT</span>
+          <h3>接住直播间弹幕</h3>
+          <p>粘贴 <code>https://live.douyin.com/xxx</code> 或直接填房间号。后台线程负责连接和断线重连，直播结束自动停下。</p>
+        </div>
+        <div class="flow__step">
+          <span class="n">02 / UNDERSTAND</span>
+          <h3>看懂观众在问什么</h3>
+          <p>配置了 AI 接口时，由模型一次返回意图、置信度和话术选择；没有配置或服务不可用时，自动换成本地关键词规则。</p>
+        </div>
+        <div class="flow__step">
+          <span class="n">03 / MATCH</span>
+          <h3>在话术库里找一条</h3>
+          <p>只从当前启用的意图和话术里选。模型如果返回了不存在的话术编号，这一条直接按未匹配处理，不会凭空生成内容。</p>
+        </div>
+        <div class="flow__step">
+          <span class="n">04 / REPLY</span>
+          <h3>改成能说出口的话</h3>
+          <p>AI 在命中的话术基础上改写，可以加 @观众 前缀、控制字数；本地模式下直接返回原文，耗时通常在毫秒级。</p>
+        </div>
+      </div>
+
+      <div class="fallback">
+        <div class="fallback__label">FALLBACK<b>没有把握，不硬答</b></div>
+        <div>
+          <q>后台部门询问之后再做回复</q>
+          <p>话术库没有匹配内容时固定回这一句，无人直播接口也会原样返回这句文案。兜底文案可以在“AI 与主播”页面改成自己的说法。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="features">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow">WHAT IT DOES</span>
+          <h2 class="section__title">从采集到记录，<br>都在一个窗口里。</h2>
+        </div>
+        <p class="section__desc">
+          左边五个页面就是全部功能：控制台、话术库、AI 与主播、无人直播接口、回复记录。没有需要打开第二个软件才能完成的事。
+        </p>
+      </div>
+
+      <div class="features">
+        <article class="feature">
+          <div class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17H6.5A2.5 2.5 0 0 1 4 14.5z"/><path d="M8 9h8M8 12h5"/></svg></div>
+          <h3>直播弹幕采集</h3>
+          <p>输入直播间地址或房间号即可开始接收。连接状态、当前房间和收到的条数在控制台实时显示，停止采集或直播结束都会干净退出。</p>
+          <div class="feature__meta"><span class="chip">地址 / 房间号</span><span class="chip">自动重连</span><span class="chip">实时状态</span></div>
+        </article>
+
+        <article class="feature">
+          <div class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.6"/></svg></div>
+          <h3>接入自己的 AI 模型</h3>
+          <p>填写 API Base URL、模型名和 API Key，走 OpenAI 格式的对话接口即可。默认是 DeepSeek，换别的兼容服务只需要改这三项，保存前可以先用“测试连接”确认。</p>
+          <div class="feature__meta"><span class="chip">OpenAI 兼容</span><span class="chip">温度 / 字数 / 超时</span><span class="chip">本地规则降级</span></div>
+        </article>
+
+        <article class="feature">
+          <div class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 9v10"/><path d="M12.5 12.5h4.5M12.5 15.5h3"/></svg></div>
+          <h3>意图识别与话术匹配</h3>
+          <p>AI 一次调用同时返回意图、置信度、话术编号和改写后的回复，不需要来回问两遍。命中结果会缓存，同一条弹幕重复出现时直接复用，省调用次数。</p>
+          <div class="feature__meta"><span class="chip">一次调用</span><span class="chip">结果缓存</span><span class="chip">无效编号回退</span></div>
+        </article>
+
+        <article class="feature">
+          <div class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6M9 11h4"/></svg></div>
+          <h3>随时能改的话术库</h3>
+          <p>话术按意图归类，每条可以单独启用、停用、改语气。支持搜索、导入导出 JSON 和一键恢复默认。默认库带 6 个意图、13 条话术，拿来就能试。</p>
+          <div class="feature__meta"><span class="chip">增删改查</span><span class="chip">导入 / 导出</span><span class="chip">恢复默认</span></div>
+        </article>
+
+        <article class="feature">
+          <div class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
+          <h3>无人直播接入接口</h3>
+          <p>给虚拟人、无人直播工具留了一个 HTTP 入口：POST 一条弹幕，返回意图、是否命中、话术和最终回复。开关和访问令牌在页面里管理，页面上能直接在线测试和复制多语言请求示例。</p>
+          <div class="feature__meta"><span class="chip">POST JSON</span><span class="chip">令牌校验</span><span class="chip">CORS</span></div>
+        </article>
+
+        <article class="feature">
+          <div class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7 15 3.5-4 3 2.5L18 8"/></svg></div>
+          <h3>回复记录与统计</h3>
+          <p>每条弹幕的时间、观众、内容、意图、回复、来源（AI / 本地规则 / 缓存）和耗时都会留档。控制台看今日命中率和意图分布，记录页可以搜索、筛选来源并导出 CSV 或 JSONL。</p>
+          <div class="feature__meta"><span class="chip">搜索 / 筛选</span><span class="chip">CSV / JSONL</span><span class="chip">本地存储</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="demo">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow">TRY IT</span>
+          <h2 class="section__title">先扔一条弹幕试试。</h2>
+        </div>
+        <p class="section__desc">
+          下面是按默认话术库跑出来的网页演示，和安装版里的“示例弹幕”用的是同一套本地关键词规则。不需要联网，也不会调用 AI。
+        </p>
+      </div>
+
+      <div class="demo">
+        <div class="demo__bar">
+          <strong>弹幕演示</strong>
+          <span>本地关键词匹配 · 不联网 · 默认话术库</span>
+        </div>
+        <div class="demo__body">
+          <div class="demo__form">
+            <form id="demo-form" autocomplete="off">
+              <div class="demo__field">
+                <label class="demo__label" for="demo-user">观众昵称</label>
+                <input class="demo__input" id="demo-user" name="user" type="text" maxlength="20" value="小鹿" placeholder="观众昵称，可留空">
+              </div>
+              <div class="demo__field">
+                <label class="demo__label" for="demo-input">弹幕内容</label>
+                <input class="demo__input" id="demo-input" name="content" type="text" maxlength="120" placeholder="比如：这个多少钱，有优惠吗" required>
+              </div>
+              <button class="btn btn--primary btn--wide" type="submit">发送弹幕</button>
+            </form>
+            <div class="demo__chips" aria-label="示例弹幕">
+              <button class="demo-chip" type="button" data-text="这个多少钱，有优惠吗">这个多少钱，有优惠吗</button>
+              <button class="demo-chip" type="button" data-text="什么时候发货">什么时候发货</button>
+              <button class="demo-chip" type="button" data-text="收到货不合适可以退吗">收到货不合适可以退吗</button>
+              <button class="demo-chip" type="button" data-text="可以开发票吗">可以开发票吗</button>
+              <button class="demo-chip" type="button" data-text="666">666</button>
+            </div>
+            <p class="demo__hint">
+              演示里只有 <code>6</code> 个意图、<code>13</code> 条话术，以及 <code>666</code> 这类会被直接过滤的弹幕。正式版在“话术库”里怎么改，这里的结果就会怎么变。接入 API Key 后，判断和改写由 AI 完成，AI 不可用时也会回到这套规则上。
+            </p>
+          </div>
+
+          <div class="demo__feed" id="demo-feed" aria-live="polite">
+            <div class="feed-empty" id="demo-empty">
+              还没有弹幕。<br>点左边的示例，或者自己输入一条。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="interface">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow">THE APP</span>
+          <h2 class="section__title">五个页面，各管一件事。</h2>
+        </div>
+        <p class="section__desc">
+          界面走深色底，信息密度偏高，方便开着直播时放在旁边看。所有操作在同一个浏览器窗口里完成，安装版启动后会自动打开。
+        </p>
+      </div>
+
+      <div class="shots">
+        <figure class="shot">
+          <div class="shot__frame"><img src="screenshots/library.png" width="1440" height="950" loading="lazy" alt="话术库页面：左侧是六个意图，右侧是价格咨询意图下的两条话术"></div>
+          <figcaption><span><b>话术库</b>按意图管理，支持搜索、启用停用和导入导出</span><span>01</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot__frame"><img src="screenshots/ai.png" width="1440" height="950" loading="lazy" alt="AI 与主播设置页面：模型接口、人设、回复风格、过滤与兜底设置"></div>
+          <figcaption><span><b>AI 与主播</b>模型参数、主播人设、回复风格、过滤与兜底</span><span>02</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot__frame"><img src="screenshots/hook.png" width="1440" height="950" loading="lazy" alt="无人直播接口页面：接入开关、访问令牌、请求示例和在线测试"></div>
+          <figcaption><span><b>无人直播接口</b>开关、令牌、请求示例和在线测试</span><span>03</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot__frame"><img src="screenshots/records.png" width="1440" height="950" loading="lazy" alt="回复记录页面：每条弹幕的意图、回复、来源和耗时，支持搜索筛选和导出"></div>
+          <figcaption><span><b>回复记录</b>意图、回复、来源、耗时，可筛选导出</span><span>04</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="mobile-band">
+        <div>
+          <span class="eyebrow">RESPONSIVE</span>
+          <h3>窄屏也能把整套流程走完。</h3>
+          <p>界面会跟随窗口宽度调整：在手机上打开时，导航收成顶栏，卡片和表单改成单列。临时用手机看看统计、改一条话术、测一次接口，都不用来回缩放。</p>
+        </div>
+        <div class="phone"><img src="screenshots/mobile.png" width="390" height="844" loading="lazy" alt="手机宽度下的控制台界面"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="api">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow">LIVE HOOK API</span>
+          <h2 class="section__title">给无人直播留的入口，<br>一个请求就够。</h2>
+        </div>
+        <p class="section__desc">
+          无人直播工具只需要把收到的弹幕 POST 过来，拿到 <strong>data.reply</strong> 就能直接播报。意图判断、话术匹配、AI 改写和兜底都在这一侧完成。
+        </p>
+      </div>
+
+      <div class="api">
+        <div class="api__info">
+          <span class="eyebrow">ENDPOINT</span>
+          <h3>把弹幕交进来，<br>拿一句能播的回复走。</h3>
+          <p>接口默认开启，访问令牌可以在“无人直播接口”页面生成、复制或清空。未设置令牌时不校验请求头，设置之后需要带上。</p>
+          <div class="api__endpoint"><span class="method">POST</span>/api/hook/message</div>
+          <ul class="api__list">
+            <li>地址：<code>http://127.0.0.1:8765</code>，端口以实际启动时为准。</li>
+            <li>鉴权：请求头 <code>X-Danmu-Token: 你的令牌</code>，也接受 <code>Authorization: Bearer 你的令牌</code>。</li>
+            <li>已经开启跨域响应，浏览器页面里直接调用也可以。</li>
+            <li>接口关闭时返回 <code>403</code>，令牌不对时返回 <code>401</code>。</li>
+            <li>命中的话术或模型返回结果都会写进回复记录，可以在页面上回看。</li>
+          </ul>
+          <div class="spec" style="margin-top: 20px;">
+            <div class="spec__row"><dt>user</dt><dd>观众昵称，可选；不传时显示为“观众”。</dd></div>
+            <div class="spec__row"><dt>content</dt><dd>弹幕内容，必填；为空返回 <code>400</code>。</dd></div>
+            <div class="spec__row"><dt>force</dt><dd>布尔值，可选；传 <code>true</code> 时跳过昵称、关键词和长度过滤。</dd></div>
+            <div class="spec__row"><dt>room_id</dt><dd>房间标识，可选；会随这条记录一起保存。</dd></div>
+          </div>
+        </div>
+
+        <div class="api__codes">
+          <div class="code">
+            <div class="code__bar"><span>请求示例 · Python</span><span>POST /api/hook/message</span></div>
+<pre><span class="k">import</span> requests
+
+resp = requests.post(
+    <span class="s">"http://127.0.0.1:8765/api/hook/message"</span>,
+    headers={<span class="s">"X-Danmu-Token"</span>: <span class="s">"你的访问令牌"</span>},
+    json={<span class="s">"user"</span>: <span class="s">"小鹿"</span>, <span class="s">"content"</span>: <span class="s">"这个多少钱，有优惠吗"</span>},
+    timeout=<span class="s">30</span>,
+)
+data = resp.json()[<span class="s">"data"</span>]
+print(data[<span class="s">"intent"</span>], data[<span class="s">"matched"</span>], data[<span class="s">"reply"</span>])</pre>
+          </div>
+
+          <div class="code">
+            <div class="code__bar"><span>返回示例</span><span>200 · application/json</span></div>
+<pre>{
+  <span class="k">"ok"</span>: true,
+  <span class="k">"data"</span>: {
+    <span class="k">"seq"</span>: 12,
+    <span class="k">"time"</span>: <span class="s">"23:42:08"</span>,
+    <span class="k">"user"</span>: <span class="s">"小鹿"</span>,
+    <span class="k">"content"</span>: <span class="s">"这个多少钱，有优惠吗"</span>,
+    <span class="k">"intent"</span>: <span class="s">"价格咨询"</span>,
+    <span class="k">"confidence"</span>: 0.92,
+    <span class="k">"matched"</span>: true,
+    <span class="k">"fallback"</span>: false,
+    <span class="k">"script_id"</span>: <span class="s">"price-1"</span>,
+    <span class="k">"reply"</span>: <span class="s">"今天直播间下单有专属价，具体规格和到手价可以点下方小黄车看看。"</span>,
+    <span class="k">"source"</span>: <span class="s">"ai"</span>,
+    <span class="k">"latency_ms"</span>: 1620
+  }
+}</pre>
+          </div>
+
+          <div class="code">
+            <div class="code__bar"><span>最简调用 · curl</span><span>header 与 body</span></div>
+<pre>curl -X POST "http://127.0.0.1:8765/api/hook/message" \
+  -H "Content-Type: application/json" \
+  -H "X-Danmu-Token: 你的访问令牌" \
+  -d "{\"user\":\"小鹿\",\"content\":\"这个多少钱，有优惠吗\"}"</pre>
+          </div>
+
+          <div class="code">
+            <div class="code__bar"><span>未命中时的返回</span><span>fallback = true</span></div>
+<pre>{
+  <span class="k">"ok"</span>: true,
+  <span class="k">"data"</span>: {
+    <span class="k">"intent"</span>: <span class="s">"未匹配"</span>,
+    <span class="k">"matched"</span>: false,
+    <span class="k">"fallback"</span>: true,
+    <span class="k">"source"</span>: <span class="s">"local"</span>,
+    <span class="k">"reply"</span>: <span class="s">"后台部门询问之后再做回复"</span>
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="download">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow">DOWNLOAD</span>
+          <h2 class="section__title">下载、安装、打开浏览器，<br>三步开始用。</h2>
+        </div>
+        <p class="section__desc">
+          安装包自带运行环境和签名脚本，目标电脑不需要另外安装 Python 或 Node.js。模型 Key、话术库、回复记录都只留在本机。
+        </p>
+      </div>
+
+      <div class="download">
+        <div>
+          <span class="eyebrow">WINDOWS 10 / 11 · 64 位</span>
+          <h3>安装一次，<br>之后双击就能用。</h3>
+          <p>默认装到当前用户的程序目录，不需要管理员权限。桌面和开始菜单会生成快捷方式，卸载只移除应用本身，话术库、回复记录和 API Key 会留在本机。</p>
+          <div class="download__actions">
+            <a class="btn btn--primary" href="https://github.com/hudashuai36493729/live-danmu-ai/releases/latest" target="_blank" rel="noopener">下载最新安装包</a>
+            <a class="btn" href="https://github.com/hudashuai36493729/live-danmu-ai/releases" target="_blank" rel="noopener">查看所有版本</a>
+          </div>
+          <p class="download__note">安装包没有做商业代码签名，首次运行时 Windows 可能提示“未知发布者”。点“更多信息 → 仍要运行”即可。发布页同时提供免安装的压缩包，解压后运行 <code>LiveDanmuAI.exe</code> 也可以。</p>
+        </div>
+        <ol class="download__steps">
+          <li><span class="n">01</span><div><b>下载安装包</b>从 GitHub Releases 获取 <code>LiveDanmuAI-Setup-1.0.0.exe</code>。</div></li>
+          <li><span class="n">02</span><div><b>双击安装</b>按提示选安装目录，完成后桌面出现快捷方式。</div></li>
+          <li><span class="n">03</span><div><b>启动使用</b>浏览器自动打开 <code>http://127.0.0.1:8765</code>，在“AI 与主播”页填入 API Key 即可接入模型。</div></li>
+        </ol>
+      </div>
+
+      <details class="devbox">
+        <summary>从源码运行 / 自行打包 <span>PYTHON 3.10+ · WINDOWS</span></summary>
+        <div class="devbox__body">
+          <div class="code">
+            <div class="code__bar"><span>运行</span><span>开发环境</span></div>
+<pre>git clone https://github.com/hudashuai36493729/live-danmu-ai.git
+cd live-danmu-ai
+pip install -r requirements.txt
+python -m app --port 8765</pre>
+          </div>
+          <div class="code">
+            <div class="code__bar"><span>测试与打包</span><span>Windows</span></div>
+<pre>python -W ignore -m unittest discover -s tests -p "test_*.py"
+python tools/build_all.py</pre>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="faq">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow">FAQ</span>
+          <h2 class="section__title">常见问题</h2>
+        </div>
+        <p class="section__desc">几个在安装和使用前最常被问到的问题。</p>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>没有 API Key 能不能用？</summary>
+          <p>能。不填 Key 时系统使用本地关键词规则：话术库里有对应意图且命中的话术处于启用状态，就直接返回那条话术；没有命中就返回兜底文案。填 Key 之后，意图判断和回复改写才交给 AI，AI 出错时会自动回退到同一套本地规则。</p>
+        </details>
+        <details>
+          <summary>支持哪些 AI 模型？</summary>
+          <p>所有兼容 OpenAI 对话接口格式的服务。默认 Base URL 是 <code>https://api.deepseek.com/v1</code>，模型是 <code>deepseek-chat</code>。用别的服务时，在“AI 与主播”页改 Base URL、模型名和 API Key，先点一次“测试连接”。</p>
+        </details>
+        <details>
+          <summary>为什么有些弹幕没有回复？</summary>
+          <p>被过滤规则拦下的弹幕不会进入回复流程，包括纯数字、长度不足、含忽略关键词（默认是 <code>666</code>、<code>哈哈哈</code>、<code>...</code>、<code>???</code>）以及来自忽略昵称的消息。这些规则都可以在设置里修改，接口请求传 <code>force: true</code> 可以单独跳过过滤。</p>
+        </details>
+        <details>
+          <summary>采集不到弹幕怎么办？</summary>
+          <p>先确认直播间正在开播，地址格式是 <code>https://live.douyin.com/房间号</code> 或直接填数字房间号。连接断开后系统会自动重连，状态显示在控制台左下角。仍然不行时，到 <code>%APPDATA%\LiveDanmuAI\app.log</code> 看最近的错误信息。</p>
+        </details>
+        <details>
+          <summary>数据保存在哪里？</summary>
+          <p>源码运行时保存在项目目录下的 <code>data/</code>；安装版保存在 <code>%APPDATA%\LiveDanmuAI\data</code>。API Key 只写入本机的 <code>settings.json</code>，页面接口只返回掩码，不会上传到其他服务。</p>
+        </details>
+        <details>
+          <summary>这个工具会自动向直播间发送弹幕吗？</summary>
+          <p>不会。它负责采集弹幕和生成回复，回复通过接口交给无人直播软件或虚拟人播报，本身不登录主播账号，也不向抖音发送任何消息。无人直播部分需要由另一套工具接入这个接口来完成。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="site-foot__in">
+      <div class="site-foot__brand">
+        <span class="brand" style="gap: 10px;">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M14 18a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H30l-9 9v-9h-1a6 6 0 0 1-6-6z" fill="#140b09"/><path d="M22 25h20M22 33h12" stroke="#ff9a8b" stroke-width="4" stroke-linecap="round"/></svg>
+          </span>
+          <span class="brand__name"><b>直播弹幕智能采集回复系统</b><span>LIVE DANMU AI</span></span>
+        </span>
+        <p>看弹幕、识意图、匹配话术、生成回复。<br>本地运行，数据留在自己电脑里。</p>
+      </div>
+      <div class="site-foot__links">
+        <a href="https://github.com/hudashuai36493729/live-danmu-ai" target="_blank" rel="noopener">GitHub 源码</a>
+        <a href="https://github.com/hudashuai36493729/live-danmu-ai/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://hudashuai36493729.github.io/portfolio/" target="_blank" rel="noopener">作品集</a>
+        <a href="#top">回到顶部 ↑</a>
+      </div>
+    </div>
+    <div class="site-foot__meta">
+      <span>© 2026 直播弹幕智能采集回复系统 · v1.0.0</span>
+      <span>WINDOWS · LOCAL FIRST</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/demo.js"></script>
+</body>
+</html>
