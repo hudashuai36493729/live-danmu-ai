@@ -30,23 +30,61 @@ def main():
         resp = page.goto(BASE, wait_until="networkidle")
         check("页面访问成功", resp and resp.status == 200)
         check("标题正确", "直播弹幕智能采集回复系统" in page.title(), page.title())
+        check("默认白色主题", page.evaluate("document.documentElement.dataset.theme") == "light"
+              and page.locator("#theme-label").inner_text() == "黑色",
+              str([page.evaluate("document.documentElement.dataset.theme"), page.locator("#theme-label").inner_text()]))
+        check("主题切换按钮可见", page.locator("#theme-toggle").is_visible())
+
+        def scroll_all():
+            page.evaluate("""async () => {
+                document.documentElement.style.scrollBehavior = 'auto';
+                const step = window.innerHeight * 0.8;
+                for (let y = 0; y < document.body.scrollHeight; y += step) {
+                    window.scrollTo(0, y);
+                    await new Promise(r => setTimeout(r, 120));
+                }
+                window.scrollTo(0, 0);
+            }""")
+            page.wait_for_load_state("networkidle")
+            page.wait_for_timeout(500)
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(200)
 
         # 懒加载图片需要滚动到可见位置才会请求
-        page.evaluate("""async () => {
-            const step = window.innerHeight * 0.8;
-            for (let y = 0; y < document.body.scrollHeight; y += step) {
-                window.scrollTo(0, y);
-                await new Promise(r => setTimeout(r, 120));
-            }
-            window.scrollTo(0, 0);
-        }""")
-        page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(600)
+        scroll_all()
         images = page.eval_on_selector_all("img", "els => els.map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])")
         check("截图全部加载", len(images) >= 6 and all(ok for _, ok in images), str(images))
         check("没有横向溢出", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
 
         page.screenshot(path=os.path.join(SHOT_DIR, "showcase.png"))
+
+        # 黑色主题与本地记忆
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(500)
+        check("可切换到黑色主题", page.evaluate("document.documentElement.dataset.theme") == "dark"
+              and page.locator("#theme-label").inner_text() == "白色",
+              str([page.evaluate("document.documentElement.dataset.theme"), page.locator("#theme-label").inner_text()]))
+        check("主题选择写入本地", page.evaluate("localStorage.getItem('live-danmu-theme')") == "dark")
+        bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        check("黑色主题背景生效", bg == "rgb(11, 11, 12)", bg)
+        page.wait_for_function("() => { const i = document.querySelector('.hero img'); return i && i.getAttribute('src').indexOf('dashboard-dark.png') !== -1 && i.complete && i.naturalWidth > 0; }", timeout=8000)
+        check("黑色主题切换截图", "dashboard-dark.png" in page.locator(".hero img").get_attribute("src"))
+        scroll_all()
+        dark_images = page.eval_on_selector_all("img", "els => els.map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])")
+        check("黑色主题截图全部加载", len(dark_images) >= 6 and all(ok for _, ok in dark_images), str(dark_images))
+        check("黑色主题无横向溢出", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
+        page.screenshot(path=os.path.join(SHOT_DIR, "showcase-dark.png"))
+
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(500)
+        check("刷新后保持黑色主题", page.evaluate("document.documentElement.dataset.theme") == "dark"
+              and page.locator("#theme-label").inner_text() == "白色")
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(300)
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(500)
+        check("刷新后保持白色主题", page.evaluate("document.documentElement.dataset.theme") == "light"
+              and page.locator("#theme-label").inner_text() == "黑色")
 
         # 在线演示：命中
         page.click('.demo-chip[data-text="这个多少钱，有优惠吗"]')
@@ -96,9 +134,19 @@ def main():
         mobile.on("console", lambda m: errors.append("mobile console: " + m.text) if m.type == "error" else None)
         mobile.on("pageerror", lambda e: errors.append("mobile pageerror: " + str(e)))
         mobile.goto(BASE, wait_until="networkidle")
+        check("移动端默认白色", mobile.evaluate("document.documentElement.dataset.theme") == "light"
+              and mobile.locator("#theme-label").inner_text() == "黑色")
+        check("移动端主题按钮可见", mobile.locator("#theme-toggle").is_visible())
         check("移动端无横向溢出", mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
               str(mobile.evaluate("[window.innerWidth, document.documentElement.scrollWidth]")))
         mobile.screenshot(path=os.path.join(SHOT_DIR, "showcase-mobile.png"))
+        mobile.locator("#theme-toggle").click()
+        mobile.wait_for_timeout(500)
+        check("移动端可切换黑色", mobile.evaluate("document.documentElement.dataset.theme") == "dark"
+              and mobile.locator("#theme-label").inner_text() == "白色")
+        check("移动端黑色无横向溢出", mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
+              str(mobile.evaluate("[window.innerWidth, document.documentElement.scrollWidth]")))
+        mobile.screenshot(path=os.path.join(SHOT_DIR, "showcase-mobile-dark.png"))
 
         check("没有脚本或资源错误", not errors, "; ".join(errors))
         browser.close()

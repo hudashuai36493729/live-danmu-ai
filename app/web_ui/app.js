@@ -16,6 +16,44 @@
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
   };
 
+  const THEME_KEY = 'live-danmu-theme';
+  const THEME_COLORS = { light: '#f4f2ee', dark: '#0b0b0c' };
+  let themeBound = false;
+
+  function syncTheme() {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const next = theme === 'dark' ? '白色' : '黑色';
+    const label = $('#theme-label');
+    const button = $('#theme-toggle');
+    const meta = $('meta[name="theme-color"]');
+    if (label) label.textContent = next;
+    if (button) {
+      const title = '切换到' + next + '主题';
+      button.setAttribute('aria-label', title);
+      button.setAttribute('title', title);
+    }
+    if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
+  }
+
+  function setTheme(theme) {
+    const value = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = value;
+    try { localStorage.setItem(THEME_KEY, value); } catch (err) {}
+    syncTheme();
+  }
+
+  function bindTheme() {
+    syncTheme();
+    if (themeBound) return;
+    const button = $('#theme-toggle');
+    if (!button) return;
+    button.addEventListener('click', () => {
+      const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+    themeBound = true;
+  }
+
   const PAGE_META = {
     dashboard: { eyebrow: 'CONTROL ROOM', title: '控制台' },
     library: { eyebrow: 'SCRIPT LIBRARY', title: '话术库' },
@@ -1818,7 +1856,7 @@
     const roomInput = $('#room-input');
     if (roomInput) roomInput.value = (state.settings.collector && state.settings.collector.room) || '';
     const versionPill = $('#version-pill');
-    if (versionPill) versionPill.textContent = 'v' + (state.runtime.version || '1.0.0');
+    if (versionPill) versionPill.textContent = 'v' + (state.runtime.version || '1.0.1');
     const dataDir = $('#data-dir');
     if (dataDir) dataDir.textContent = state.runtime.data_dir || '';
     ensureSimScenarioOptions();
@@ -1834,6 +1872,7 @@
   }
 
   async function boot() {
+    bindTheme();
     if (!state.bound) {
       bindEvents();
       state.bound = true;

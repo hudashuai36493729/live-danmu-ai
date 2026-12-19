@@ -2,7 +2,7 @@
 ; 编译：python tools/build_all.py（需要 Inno Setup 6.3+）
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 
 #define MyAppName "直播弹幕智能采集回复系统"

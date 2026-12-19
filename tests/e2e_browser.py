@@ -43,6 +43,30 @@ def main():
 
         page.goto(BASE + "/", wait_until="networkidle")
         page.wait_for_timeout(600)
+        print("[theme]")
+        check(page.evaluate("document.documentElement.dataset.theme") == "light", "默认白色主题")
+        check(page.locator("#theme-label").inner_text() == "黑色", "白色主题下按钮显示“黑色”")
+        check(page.locator("#theme-toggle").is_visible(), "主题切换按钮可见")
+        check(page.locator("#version-pill").inner_text() == "v1.0.1", "版本号显示 v1.0.1")
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(400)
+        check(page.evaluate("document.documentElement.dataset.theme") == "dark", "可切换到黑色主题")
+        check(page.locator("#theme-label").inner_text() == "白色", "黑色主题下按钮显示“白色”")
+        check(page.evaluate("localStorage.getItem('live-danmu-theme')") == "dark", "主题选择写入本地")
+        check(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == "#0b0b0c",
+              "黑色主题变量生效")
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(500)
+        check(page.evaluate("document.documentElement.dataset.theme") == "dark"
+              and page.locator("#theme-label").inner_text() == "白色", "刷新后保持黑色主题")
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(300)
+        check(page.evaluate("document.documentElement.dataset.theme") == "light", "可切回白色主题")
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(600)
+        check(page.evaluate("document.documentElement.dataset.theme") == "light"
+              and page.locator("#theme-label").inner_text() == "黑色", "刷新后保持白色主题")
+
         print("[dashboard]")
         check(page.title() == "直播弹幕智能采集回复系统", "页面标题正确")
         check(page.locator(".feed-empty").count() == 1, "空状态可见")
@@ -246,7 +270,16 @@ def main():
         # 移动端视图
         page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_timeout(400)
+        check(page.locator("#theme-toggle").is_visible(), "移动端主题切换按钮可见")
+        check(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "移动端白色主题无横向溢出")
         page.screenshot(path=os.path.join(SHOT_DIR, "mobile.png"), full_page=False)
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(400)
+        check(page.evaluate("document.documentElement.dataset.theme") == "dark", "移动端可切换到黑色主题")
+        check(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "移动端黑色主题无横向溢出")
+        page.screenshot(path=os.path.join(SHOT_DIR, "mobile-dark.png"), full_page=False)
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(300)
         page.set_viewport_size({"width": 1440, "height": 950})
 
         check(not console_errors, "浏览器控制台无报错" + ("：" + "; ".join(console_errors[:5]) if console_errors else ""))

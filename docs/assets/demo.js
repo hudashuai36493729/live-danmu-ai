@@ -63,6 +63,56 @@
     }
   ];
 
+  var THEME_KEY = "live-danmu-theme";
+  var THEME_COLORS = { light: "#f6f4ef", dark: "#0b0b0c" };
+  var themeButton = document.getElementById("theme-toggle");
+  var themeLabel = document.getElementById("theme-label");
+  var themeMeta = document.getElementById("theme-color");
+
+  function currentTheme() {
+    return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  }
+
+  function syncTheme() {
+    var theme = currentTheme();
+    var next = theme === "dark" ? "白色" : "黑色";
+    var label = "切换到" + next + "主题";
+    if (themeButton) {
+      themeButton.setAttribute("aria-label", label);
+      themeButton.setAttribute("title", label);
+    }
+    if (themeLabel) themeLabel.textContent = next;
+    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[theme]);
+    syncThemeImages(theme);
+  }
+
+  function syncThemeImages(theme) {
+    var images = document.querySelectorAll("img[data-dark]");
+    for (var i = 0; i < images.length; i++) {
+      var img = images[i];
+      var lightSrc = img.getAttribute("data-light");
+      if (!lightSrc) {
+        lightSrc = img.getAttribute("src");
+        img.setAttribute("data-light", lightSrc);
+      }
+      var target = theme === "dark" ? img.getAttribute("data-dark") : lightSrc;
+      if (target && img.getAttribute("src") !== target) img.setAttribute("src", target);
+    }
+  }
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    syncTheme();
+  }
+
+  syncTheme();
+  if (themeButton) {
+    themeButton.addEventListener("click", function () {
+      setTheme(currentTheme() === "dark" ? "light" : "dark");
+    });
+  }
+
   var form = document.getElementById("demo-form");
   var userInput = document.getElementById("demo-user");
   var contentInput = document.getElementById("demo-input");

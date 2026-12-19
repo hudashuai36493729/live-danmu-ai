@@ -231,7 +231,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         body = r.get_json()
         self.assertEqual(body["name"], "LiveDanmuAI")
-        self.assertEqual(body["version"], "1.0.0")
+        self.assertEqual(body["version"], "1.0.1")
         self.assertEqual(body["ai_mode"], "local")
         self.assertEqual(self.client.get("/").status_code, 200)
         self.assertEqual(self.client.get("/favicon.ico").status_code, 200)

@@ -16,6 +16,7 @@
 - **AI 回复**：兼容 OpenAI 对话接口格式的服务。默认 `https://api.deepseek.com/v1` 和 `deepseek-chat`，换服务只需要改 Base URL、模型名和 Key。AI 只能在话术库内容上改写，不会凭空编价格或承诺。
 - **无人直播接口**：给无人直播软件和虚拟人留了一个 HTTP 入口。把弹幕 POST 过来，拿到回复拿回去播报即可。话术库没有对应内容时返回固定的兜底话术。
 - **记录与统计**：每条弹幕的时间、观众、内容、意图、回复、来源和耗时都会入库，可以搜索、筛选、导出 CSV/JSONL。
+- **黑白主题**：控制台默认白色，右上角可以切到黑色，选择会记在当前浏览器里。
 
 控制台页面：控制台、话术库、AI 与主播、无人直播接口、回复记录。
 
@@ -23,7 +24,7 @@
 
 ## 安装使用
 
-1. 打开 [Releases](https://github.com/hudashuai36493729/live-danmu-ai/releases/latest)，下载 `LiveDanmuAI-Setup-1.0.0.exe`。
+1. 打开 [Releases](https://github.com/hudashuai36493729/live-danmu-ai/releases/latest)，下载 `LiveDanmuAI-Setup-1.0.1.exe`。
 2. 双击安装。默认装到当前用户的程序目录，不需要管理员权限；桌面和开始菜单会生成快捷方式。
 3. 启动后浏览器自动打开 `http://127.0.0.1:8765`，进入控制台。
 
@@ -140,8 +141,8 @@ python tools/build_all.py
 产物在 `dist/`：
 
 - `LiveDanmuAI.exe`：单文件免安装程序
-- `LiveDanmuAI-1.0.0-portable.zip`：免安装压缩包
-- `LiveDanmuAI-Setup-1.0.0.exe`：安装程序（需要 Inno Setup 6.3+，找不到 ISCC 时只构建免安装版可用 `--portable`）
+- `LiveDanmuAI-1.0.1-portable.zip`：免安装压缩包
+- `LiveDanmuAI-Setup-1.0.1.exe`：安装程序（需要 Inno Setup 6.3+，找不到 ISCC 时只构建免安装版可用 `--portable`）
 
 安装包自带 Python 运行环境和签名脚本，目标电脑不需要装 Python 或 Node.js。
 

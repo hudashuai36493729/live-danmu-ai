@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""生成展示用截图：先启动服务，再运行 python tests/capture_screenshots.py。"""
+"""生成展示用截图（白色默认与黑色主题两套）：先启动服务，再运行 python tests/capture_screenshots.py。"""
 import os
 
 import requests
@@ -49,30 +49,46 @@ def main():
         page = context.new_page()
         page.goto(BASE + "/", wait_until="networkidle")
         page.wait_for_timeout(900)
-        page.screenshot(path=os.path.join(SHOT_DIR, "dashboard.png"))
+        if page.evaluate("document.documentElement.dataset.theme") != "light":
+            raise SystemExit("默认主题不是白色")
 
-        page.locator('[data-page="library"]').first.click()
-        page.wait_for_timeout(700)
-        page.screenshot(path=os.path.join(SHOT_DIR, "library.png"))
+        def shot(name, selector=None, wait=700):
+            page.evaluate("window.scrollTo(0, 0)")
+            if selector:
+                page.locator(selector).first.click()
+            page.wait_for_timeout(wait)
+            page.screenshot(path=os.path.join(SHOT_DIR, name))
 
-        page.locator('[data-page="ai"]').first.click()
-        page.wait_for_timeout(700)
-        page.screenshot(path=os.path.join(SHOT_DIR, "ai.png"))
+        # 白色（默认）
+        shot("dashboard.png")
+        shot("library.png", '.nav__item[data-page="library"]')
+        shot("ai.png", '.nav__item[data-page="ai"]')
+        shot("hook.png", '.nav__item[data-page="hook"]', 1200)
+        shot("records.png", '.nav__item[data-page="records"]')
 
-        page.locator('[data-page="hook"]').first.click()
-        page.wait_for_timeout(1500)
-        page.screenshot(path=os.path.join(SHOT_DIR, "hook.png"))
+        # 切到黑色
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(400)
+        if page.evaluate("document.documentElement.dataset.theme") != "dark":
+            raise SystemExit("主题切换失败")
+        shot("dashboard-dark.png", '.nav__item[data-page="dashboard"]')
+        shot("library-dark.png", '.nav__item[data-page="library"]')
+        shot("ai-dark.png", '.nav__item[data-page="ai"]')
+        shot("hook-dark.png", '.nav__item[data-page="hook"]', 1200)
+        shot("records-dark.png", '.nav__item[data-page="records"]')
+        context.close()
 
-        page.locator('[data-page="records"]').first.click()
-        page.wait_for_timeout(700)
-        page.screenshot(path=os.path.join(SHOT_DIR, "records.png"))
-
-        # 移动端
-        mobile = browser.new_context(viewport={"width": 390, "height": 844}, locale="zh-CN", device_scale_factor=1)
-        m = mobile.new_page()
-        m.goto(BASE + "/", wait_until="networkidle")
-        m.wait_for_timeout(900)
-        m.screenshot(path=os.path.join(SHOT_DIR, "mobile.png"))
+        # 移动端：白色与黑色各一张
+        for theme in ("light", "dark"):
+            mobile = browser.new_context(viewport={"width": 390, "height": 844}, locale="zh-CN", device_scale_factor=1)
+            m = mobile.new_page()
+            m.goto(BASE + "/", wait_until="networkidle")
+            m.wait_for_timeout(700)
+            if theme == "dark":
+                m.locator("#theme-toggle").click()
+                m.wait_for_timeout(500)
+            m.screenshot(path=os.path.join(SHOT_DIR, "mobile.png" if theme == "light" else "mobile-dark.png"))
+            mobile.close()
         browser.close()
     print("screenshots saved to", SHOT_DIR)
 
