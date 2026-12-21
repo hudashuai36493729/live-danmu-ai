@@ -1,6 +1,6 @@
 # 直播弹幕智能采集回复系统
 
-直播弹幕接入、意图判断、话术匹配、AI 改写，一条链路做完。Windows 安装版双击即用，也可以直接在浏览器里打开控制台。
+直播弹幕接入、意图判断、话术匹配、AI 改写，一条链路做完。Windows 安装版双击即用；也可以直接在浏览器里查看网页展示版，并试用在线弹幕演示（演示用本地关键词规则，不连接真实直播间）。
 
 - 网页展示版：https://hudashuai36493729.github.io/live-danmu-ai/
 - 下载安装包：https://github.com/hudashuai36493729/live-danmu-ai/releases/latest
